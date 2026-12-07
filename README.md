@@ -35,7 +35,7 @@ flowchart LR
 | Domain | canlab.local · NetBIOS: CANLAB · işlev düzeyi Windows2025Domain |
 | DHCP kapsamı | 10.99.99.100 – 10.99.99.200 · kira süresi 8 gün · DNS 10.99.99.10 |
 | OU yapısı | CANLAB → Kullanicilar (BT, Muhasebe, Uretim) · Bilgisayarlar · Gruplar · Sunucular · Ayrilanlar |
-| Kullanıcılar ve gruplar | 4 test kullanıcısı, departman başına bir güvenlik grubu (GRP-BT, GRP-Muhasebe, GRP-Uretim) |
+| Kullanıcılar ve gruplar | 7 test kullanıcısı (3'ü CSV'den toplu açıldı), departman başına bir güvenlik grubu (GRP-BT, GRP-Muhasebe, GRP-Uretim) |
 | GPO'lar | PC-USB-Depolama-Engelle (Bilgisayarlar OU) · parola ve kilitleme politikası (Default Domain Policy) |
 | Paylaşım | `\\CANLAB-DC01\Departmanlar` · grup bazlı NTFS izinleri · erişim tabanlı numaralandırma · M: sürücüsü |
 | VM kaynakları | DC: 4 GB RAM, 2 CPU, 50 GB disk · İstemci: 4 GB RAM, 2 CPU, 64 GB disk (ikisi de dinamik) |
@@ -61,7 +61,7 @@ flowchart LR
 | 3 | Yardım masasına yalnızca parola sıfırlama ve kilit açma yetkisi devretmek | Tamamlandı |
 | 4 | İşten ayrılan çalışanın hesabını kapatmak | Tamamlandı |
 | 5 | Kullanıcı tarafı GPO: ekran kilidi | Tamamlandı |
-| 6 | CSV'den toplu kullanıcı açma | Sırada |
+| 6 | CSV'den toplu kullanıcı açma | Tamamlandı |
 
 ## Öne çıkan sorunlar
 
@@ -90,8 +90,7 @@ Lab'ın en öğretici kısmı, beklendiği gibi gitmeyen adımlar oldu. Birkaç 
 - [x] Parola ve kilitleme politikası, USB engelleme GPO'su
 - [x] Departman klasörleri, grup bazlı izinler, M: sürücüsü
 - [x] Ters DNS bölgesi
-- [x] Senaryo 1–5
-- [ ] Senaryo 6
+- [x] Senaryo 1–6
 - [ ] RSAT ile grafik arayüzden yönetim (Group Policy Management). Ana makinenin diski yetmediği için ertelendi.
 
 ## Hazırlayan

@@ -11,7 +11,7 @@ Gerçek hayatta sık yaşanan durumların lab'da uygulaması; her senaryo kopyal
 | 3 | Yardım masasına yetki devri | Yapıldı (7 Aralık) |
 | 4 | İşten ayrılan çalışan | Yapıldı (7 Aralık) |
 | 5 | Kullanıcı tarafı GPO: ekran kilidi | Yapıldı (7 Aralık) |
-| 6 | CSV'den toplu kullanıcı açma | Sırada |
+| 6 | CSV'den toplu kullanıcı açma | Yapıldı (7 Aralık) |
 
 ## Senaryo 1 – Yanlışlıkla silinen kullanıcıyı geri getirmek
 
@@ -207,10 +207,19 @@ $pw = Read-Host "Gecici parola" -AsSecureString
 
 ```powershell
 Import-Csv C:\Lab\yeni-kullanicilar.csv | ForEach-Object {
-    New-ADUser -Name "$($_.Ad) $($_.Soyad)" -GivenName $_.Ad -Surname $_.Soyad -SamAccountName $_.Kadi -UserPrincipalName "$($_.Kadi)@canlab.local" -Department $_.Bolum -Path "OU=$($_.Bolum),OU=Kullanicilar,OU=CANLAB,DC=canlab,DC=local" -AccountPassword $pw -Enabled $true -ChangePasswordAtLogon $true
+    New-ADUser -Name "$($_.Ad) $($_.Soyad)" -GivenName $_.Ad -Surname $_.Soyad -SamAccountName $_.Kadi -UserPrincipalName "$($_.Kadi)@canlab.local" -Department $_.Bolum -Path "OU=$($_.Bolum),OU=Kullanicilar,OU=CANLAB,DC=canlab,DC=local" -AccountPassword $pw -Enabled $true -ChangePasswordAtLogon $true -ScriptPath "departman.bat"
     Add-ADGroupMember -Identity "GRP-$($_.Bolum)" -Members $_.Kadi
 }
-Get-ADUser -Filter * -SearchBase "OU=Kullanicilar,OU=CANLAB,DC=canlab,DC=local" -Properties Department | Select-Object Name, Department
 ```
 
-Yeni kullanıcılar oturum açma scripti almaz; gerekirse döngünün içine `Set-ADUser $_.Kadi -ScriptPath "departman.bat"` eklenebilir.
+```powershell
+# Doğrula: OU, departman, oturum açma scripti ve grup üyelikleri
+Get-ADUser -Filter * -SearchBase "OU=Kullanicilar,OU=CANLAB,DC=canlab,DC=local" -Properties Department, ScriptPath | Select-Object Name, Department, ScriptPath, DistinguishedName
+"GRP-BT","GRP-Muhasebe","GRP-Uretim" | ForEach-Object { "$_ : " + ((Get-ADGroupMember $_).SamAccountName -join ", ") }
+```
+
+`-ScriptPath "departman.bat"` sayesinde yeni kullanıcılar ilk girişte M: sürücüsünü de alır. Kullanıcılar ilk girişte geçici parolayı değiştirmek zorundadır.
+
+**7 Aralık sonucu:** Murat → Uretim, Seda → Muhasebe, Kerem → BT OU'sunda açıldı; üçünde de ScriptPath `departman.bat`. Gruplar: GRP-BT: ali.yilmaz, kerem.sahin · GRP-Muhasebe: ayse.demir, elif.celik, seda.yildiz · GRP-Uretim: murat.aydin (emre.kaya Senaryo 4'te çıkarılmıştı).
+
+**Gerçek hayatta:** "İK'dan gelen listeyi CSV'ye çevirip tek komutla doğru OU, grup ve oturum açma scriptiyle açarım; elle tek tek açmaktan hem hızlı hem hatasız. Geçici parola verir, ilk girişte değiştirmeyi zorunlu tutarım."
