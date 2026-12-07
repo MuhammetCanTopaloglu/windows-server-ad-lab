@@ -60,7 +60,7 @@ flowchart LR
 | 2 | Hesabı hangi bilgisayarın kilitlediğini bulmak (olay 4740) | Tamamlandı |
 | 3 | Yardım masasına yalnızca parola sıfırlama ve kilit açma yetkisi devretmek | Tamamlandı |
 | 4 | İşten ayrılan çalışanın hesabını kapatmak | Tamamlandı |
-| 5 | Kullanıcı tarafı GPO: ekran kilidi | Sırada |
+| 5 | Kullanıcı tarafı GPO: ekran kilidi | Tamamlandı |
 | 6 | CSV'den toplu kullanıcı açma | Sırada |
 
 ## Öne çıkan sorunlar
@@ -71,6 +71,7 @@ Lab'ın en öğretici kısmı, beklendiği gibi gitmeyen adımlar oldu. Birkaç 
 - **6 yanlış denemede hesap kilitlenmedi.** `BadLogonCount` 3'te kalmıştı; aynı yanlış parolanın tekrarı her seferinde sayılmıyor gibiydi. Farklı parolalarla tekrarlanınca hesap kilitlendi ve kaynak bilgisayar bulundu.
 - **Yetki devri doğru olduğu halde `net user` "Access is denied" verdi.** Grup üyeliği `whoami /groups` ile doğrulandı; aynı işlem LDAP (ADSI) üzerinden çalıştı. Ders: yetki devrini, yardım masasının gerçekte kullanacağı araçla test et.
 - **Administrator parolası beklenmedik şekilde değişti.** Test komutu yanlış (yönetici) pencerede de çalışmıştı. DC'deki 4724 olaylarıyla kimin, ne zaman sıfırladığı bulundu; yetki devrinde açık olmadığı doğrulandı.
+- **Ekran kilidi GPO'su uygulandığı halde çalışmadı.** `gpresult` ve kayıt defteri adım adım kontrol edildi; ayar ancak yeniden oturum açınca etkili oldu.
 - **GPO sunucuda görünmedi.** `gpresult` DC üzerinde çalıştırılmıştı; DC, GPO'nun bağlı olduğu OU'da değil. Hata değil, GPO kapsamının kanıtı.
 
 ## Kendin kurmak istersen
@@ -89,8 +90,8 @@ Lab'ın en öğretici kısmı, beklendiği gibi gitmeyen adımlar oldu. Birkaç 
 - [x] Parola ve kilitleme politikası, USB engelleme GPO'su
 - [x] Departman klasörleri, grup bazlı izinler, M: sürücüsü
 - [x] Ters DNS bölgesi
-- [x] Senaryo 1–4
-- [ ] Senaryo 5–6
+- [x] Senaryo 1–5
+- [ ] Senaryo 6
 - [ ] RSAT ile grafik arayüzden yönetim (Group Policy Management). Ana makinenin diski yetmediği için ertelendi.
 
 ## Hazırlayan

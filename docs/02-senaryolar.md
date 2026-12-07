@@ -10,7 +10,7 @@ Gerçek hayatta sık yaşanan durumların lab'da uygulaması; her senaryo kopyal
 | 2 | Hesabı hangi bilgisayarın kilitlediğini bulmak | Yapıldı (7 Aralık) |
 | 3 | Yardım masasına yetki devri | Yapıldı (7 Aralık) |
 | 4 | İşten ayrılan çalışan | Yapıldı (7 Aralık) |
-| 5 | Kullanıcı tarafı GPO: ekran kilidi | Sırada |
+| 5 | Kullanıcı tarafı GPO: ekran kilidi | Yapıldı (7 Aralık) |
 | 6 | CSV'den toplu kullanıcı açma | Sırada |
 
 ## Senaryo 1 – Yanlışlıkla silinen kullanıcıyı geri getirmek
@@ -158,7 +158,32 @@ Set-GPRegistryValue -Name "KULLANICI-Ekran-Kilidi" -Key $k -ValueName "ScreenSav
 Set-GPRegistryValue -Name "KULLANICI-Ekran-Kilidi" -Key $k -ValueName "SCRNSAVE.EXE" -Type String -Value "scrnsave.scr"
 ```
 
-Test: PC01'de Ayşe ile oturum aç → `gpupdate /force` → `gpresult /r /scope user` (uygulanan GPO'lar arasında KULLANICI-Ekran-Kilidi) → 1 dakika dokunma, ekran kilitlenmeli. USB GPO'su bilgisayara (Bilgisayarlar OU), bu GPO kullanıcıya (Kullanicilar OU) uygulanır.
+Kontrol (DC'de):
+
+```powershell
+# [CANLAB-DC01] GPO doğru OU'ya bağlı mı, ayarlar yazılmış mı?
+Get-GPInheritance -Target "OU=Kullanicilar,OU=CANLAB,DC=canlab,DC=local" | Select-Object -ExpandProperty GpoLinks | Select-Object DisplayName, Enabled
+Get-GPRegistryValue -Name "KULLANICI-Ekran-Kilidi" -Key $k | Select-Object ValueName, Value
+```
+
+Test: PC01'de Ayşe ile oturum aç, Ayşe'nin PowerShell'inde:
+
+```powershell
+# [PC01, Ayşe olarak]
+gpupdate /force
+gpresult /r /scope user     # Applied Group Policy Objects altında KULLANICI-Ekran-Kilidi
+Get-ItemProperty "HKCU:\Software\Policies\Microsoft\Windows\Control Panel\Desktop"   # 4 ayar görünmeli
+```
+
+Sonra **oturumu kapatıp tekrar aç**, fare imlecini VM penceresinin dışına çıkar ve 1–2 dakika dokunma: ekran kararmalı, bir tuşa basınca parola sorulmalı.
+
+> Ekran koruyucu ayarları oturum açılırken okunur. İlk girişte ilke masaüstü açıldıktan sonra uygulanabildiği için ayar ancak ikinci girişte etkili oldu (ayrıntı: [sorunlar](03-sorunlar.md)).
+
+USB GPO'su bilgisayara (Bilgisayarlar OU), bu GPO kullanıcıya (Kullanicilar OU) uygulanır.
+
+**7 Aralık sonucu:** İlk girişte GPO uygulanmış ve kayıt defterine yazılmış olduğu halde ekran kilitlenmedi; oturum kapatılıp açılınca 1 dakika sonra ekran kilitlendi.
+
+**Gerçek hayatta:** "Kullanıcı ayarlarını GPO ile kullanıcıların OU'suna, bilgisayar ayarlarını bilgisayarların OU'suna bağlarım. 'GPO çalışmıyor' şikâyetinde önce `gpresult` ile uygulanmış mı, sonra kayıt defterinde ayar var mı diye bakarım; bazı kullanıcı ayarları için yeniden oturum açmak gerekir."
 
 ## Senaryo 6 – CSV'den toplu kullanıcı açma
 
